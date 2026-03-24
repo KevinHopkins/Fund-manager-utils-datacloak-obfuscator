@@ -1,80 +1,78 @@
 
-
-#nullable disable
-
 namespace DataCloak.Models
 {
+#nullable disable
     public class Trades
     {
         public string UniqueId { get; set; }
-        public string HeaderUniqueId { get; set; }
-        public string HeaderUpdatedDateTime { get; set; }
-        public string HeaderLOBSystem { get; set; }
-        public string HeaderCreationDateTime { get; set; }
-        public string HeaderFundInstrumentUid { get; set; }
-        public string HeaderBookVpUid { get; set; }
-        public string HeaderCancelBookVpUid { get; set; }
-        public string HeaderDefaultValuationPriceType { get; set; }
-        public string HeaderDefaultValuationPriceUid { get; set; }
-        public string HeaderProductUid { get; set; }
-        public string HeaderActionDateTime { get; set; }
+        public string Header_UniqueId { get; set; }
+        public string Header_UpdatedDateTime { get; set; }
+        public string Header_LOBSystem { get; set; }
+        public string Header_CreationDateTime { get; set; }
+        public string Header_FundInstrumentUid { get; set; }
+        public string Header_BookVpUid { get; set; }
+        public string Header_CancelBookVpUid { get; set; }
+        public string Header_DefaultValuationPriceType { get; set; }
+        public string Header_DefaultValuationPriceUid { get; set; }
+        public string Header_ProductUid { get; set; }
+        public string Header_ActionDateTime { get; set; }
 
-        public string AccountServicerAccountServicerBicXorId { get; set; }
+        public string AccountServicer_AccountServicerBicXorId { get; set; }
 
-        public string OrderOrderType { get; set; }
-        public string OrderOriginTypeCode { get; set; }
-        public string OrderOriginTypeValue { get; set; }
-        public string OrderOrderReference { get; set; }
-        public string OrderTransactionTypeCode { get; set; }
-        public string OrderTransactionTypeValue { get; set; }
-        public string OrderSaleOrRepurchase { get; set; }
-        public string OrderExpectedSettlementDateTime { get; set; }
+        public string Order_OrderType { get; set; }
+        public string Order_OriginType_Code { get; set; }
+        public string Order_OriginType_Value { get; set; }
+        public string Order_OrderReference { get; set; }
+        public string Order_TransactionType_Code { get; set; }
+        public string Order_TransactionType_Value { get; set; }
+        public string Order_SaleOrRepurchase { get; set; }
+        public string Order_ExpectedSettlementDateTime { get; set; }
 
-        public string ExecutionLegId { get; set; }
-        public string ExecutionPrice { get; set; }
-        public string ExecutionPriceTypeCode { get; set; }
-        public string ExecutionPriceTypeValue { get; set; }
-        public string ExecutionBookDateTime { get; set; }
-        public string ExecutionDealReference { get; set; }
-        public string ExecutionPriceDateTime { get; set; }
-        public string ExecutionTradeDateTime { get; set; }
-        public string ExecutionSettlementAmount { get; set; }
-        public string ExecutionCashSettlementDate { get; set; }
-        public string ExecutionInSpecie { get; set; }
-        public string ExecutionCumDividendIndicator { get; set; }
+        public string Execution_LegId { get; set; }
+        public string Execution_Price { get; set; }
+        public string Execution_PriceType_Code { get; set; }
+        public string Execution_PriceType_Value { get; set; }
+        public string Execution_BookDateTime { get; set; }
+        public string Execution_DealReference { get; set; }
+        public string Execution_PriceDateTime { get; set; }
+        public string Execution_TradeDateTime { get; set; }
+        public string Execution_SettlementAmount { get; set; }
+        public string Execution_CashSettlementDate { get; set; }
+        public string Execution_InSpecie { get; set; }
+        public string Execution_CumDividendIndicator { get; set; }
 
-        public string OrderStatusPriced { get; set; }
-        public string OrderStatusStatus { get; set; }
-        public string OrderStatusSettled { get; set; }
-        public string OrderStatusExecuted { get; set; }
-        public string OrderStatusFailed { get; set; }
-        public string OrderStatusCancelled { get; set; }
-        public string OrderStatusAccepted { get; set; }
+        public string OrderStatus_Priced { get; set; }
+        public string OrderStatus_Status { get; set; }
+        public string OrderStatus_Settled { get; set; }
+        public string OrderStatus_Executed { get; set; }
+        public string OrderStatus_Failed { get; set; }
+        public string OrderStatus_Cancelled { get; set; }
+        public string OrderStatus_Accepted { get; set; }
 
-        public string InvestmentAccountAccountId { get; set; }
-        public string InvestmentAccountAccountServicerAccountServicerBicXorId { get; set; }
+        public string InvestmentAccount_AccountId { get; set; }
+        public string InvestmentAccount_AccountServicer_AccountServicerBicXorId { get; set; }
 
-        public string FinancialInstrumentLegId { get; set; }
-        public string FinancialInstrumentNetAmount { get; set; }
-        public string FinancialInstrumentGrossAmount { get; set; }
-        public string FinancialInstrumentUnitsNumber { get; set; }
-        public string FinancialInstrumentUnitsOrCash { get; set; }
-        public string FinancialInstrumentCurrencyCode { get; set; }
-        public string FinancialInstrumentFundInstrumentId { get; set; }
-        public string FinancialInstrumentEstimatedNetAmount { get; set; }
-        public string FinancialInstrumentEstimatedGrossAmount { get; set; }
-        public string FinancialInstrumentEstimatedUnitsNumber { get; set; }
+        public string FinancialInstrument_LegId { get; set; }
+        public string FinancialInstrument_NetAmount { get; set; }
+        public string FinancialInstrument_GrossAmount { get; set; }
+        public string FinancialInstrument_UnitsNumber { get; set; }
+        public string FinancialInstrument_UnitsOrCash { get; set; }
+        public string FinancialInstrument_CurrencyCode { get; set; }
+        public string FinancialInstrument_FundInstrumentId { get; set; }
+        public string FinancialInstrument_EstimatedNetAmount { get; set; }
+        public string FinancialInstrument_EstimatedGrossAmount { get; set; }
+        public string FinancialInstrument_EstimatedUnitsNumber { get; set; }
 
-        public string RelatedPartyDistributorRelatedPartyId { get; set; }
+        public string RelatedParty_Distributor_RelatedPartyId { get; set; }
 
-        public string OrderCancellationCreationDateTime { get; set; }
-        public string OrderCancellationTradeCancelledDateTime { get; set; }
-        public string OrderCancellationBookCancelledDateTime { get; set; }
-        public string OrderCancellationPriceCancelledDateTime { get; set; }
-        public string OrderCancellationCancelledPrice { get; set; }
-        public string OrderCancellationCancelledPriceTypeCode { get; set; }
-        public string OrderCancellationCancelledPriceTypeValue { get; set; }
-        public string OrderCancellationCumDividendIndicator { get; set; }
-        public string OrderCancellationCancelMonUnpriced { get; set; }
+        public string OrderCancellation_CreationDateTime { get; set; }
+        public string OrderCancellation_TradeCancelledDateTime { get; set; }
+        public string OrderCancellation_BookCancelledDateTime { get; set; }
+        public string OrderCancellation_PriceCancelledDateTime { get; set; }
+        public string OrderCancellation_CancelledPrice { get; set; }
+        public string OrderCancellation_CancelledPriceType_Code { get; set; }
+        public string OrderCancellation_CancelledPriceType_Value { get; set; }
+        public string OrderCancellation_CumDividendIndicator { get; set; }
+        public string OrderCancellation_CancelMonUnpriced { get; set; }
     }
 }
