@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Bogus;
 using CsvHelper;
 using Dapper;
+using DataCloak.DataRepository;
 using Npgsql;
 using DataCloak.Models;
 
@@ -14,6 +15,10 @@ namespace DataCloak
     class Program
     {
         private const string bpo = "";
+        
+        private const string LocalConnectionString = 
+                "server=localhost;Port=5432;User ID=kevinhopkins;Database=presight;Pooling=true;Connection Lifetime=0";
+        
         
         private const string DevConnectionString =
             "server=presight.dev.kea.ifdsfs.com;Port=5432;User ID=presight;Password=dahF1vx!;Database=presight;Pooling=true;Connection Lifetime=0";
@@ -29,11 +34,12 @@ namespace DataCloak
             {
                 await using var conn = new NpgsqlConnection(ProdConnectionString);
                 await conn.OpenAsync();
+                
+                await using var localConn = new NpgsqlConnection(LocalConnectionString);
+                await localConn.OpenAsync();
 
                 var faker = new Faker();
-
-                bool exportSql = true; // set false for CSV
-
+                
                 // --- Step 1: Sample trades-uk ---
 
                 var trades = (await conn.QueryAsync<Trades>(
@@ -193,6 +199,7 @@ namespace DataCloak
                 
                 Console.WriteLine("Processing ...");
                 
+                /*
                 // --- Step 6: Create UID mapping ---
                 
                 var tradeUidMap = trades.ToDictionary(t => t.UniqueId, t => Guid.NewGuid().ToString());
@@ -240,56 +247,22 @@ namespace DataCloak
                     trade.Header_FundInstrumentUid = fundUidMap.GetValueOrDefault(trade.Header_FundInstrumentUid, null);
                     trade.Header_ProductUid = productUidMap.GetValueOrDefault(trade.Header_ProductUid, null);
                 }
-                    
-                Console.WriteLine("Exporting data ....");
                 
-                if (exportSql)
-                {
-                    ExportSql("funds.sql", funds);
-                    ExportSql("products.sql", products);
-                    ExportSql("valuations.sql", valuations);
-                    ExportSql("prices.sql", prices);
-                    ExportSql("trades.sql", trades);
-                }
-                else
-                {
-                    WriteCsv("funds.csv", funds);
-                    WriteCsv("products.csv", products);
-                    WriteCsv("valuations.csv", valuations);
-                    WriteCsv("prices.csv", prices);
-                    WriteCsv("trades.csv", trades);
-                }
+                */
+                    
+                Console.WriteLine("Inserting data ....");
 
-                Console.WriteLine("Sanitized data export complete!");
+                var cloakedDataInserter = new CloakedDataInserter(localConn);
+                
+                await cloakedDataInserter.InsertAllAsync(funds, products, valuations, prices, trades);
+                
+                Console.WriteLine("Sanitized data insert complete!");
                 
             }
             catch (Exception e)
             {
                 Console.WriteLine(e);
                 throw;
-            }
-        }
-
-        static void WriteCsv<T>(string fileName, List<T> data)
-        {
-            using var writer = new StreamWriter(fileName);
-            using var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
-            csv.WriteRecords(data);
-        }
-
-        static void ExportSql<T>(string fileName, List<T> data)
-        {
-            using var writer = new StreamWriter(fileName);
-            foreach (var row in data)
-            {
-                var props = typeof(T).GetProperties();
-                var columns = string.Join(",", props.Select(p => p.Name));
-                var values = string.Join(",", props.Select(p =>
-                {
-                    var val = p.GetValue(row);
-                    return val == null ? "NULL" : $"'{val.ToString().Replace("'", "''")}'";
-                }));
-                writer.WriteLine($"INSERT INTO {typeof(T).Name.ToLower()} ({columns}) VALUES ({values});");
             }
         }
     }

@@ -63,7 +63,7 @@ namespace DataCloak.Models
         public string FinancialInstrument_EstimatedGrossAmount { get; set; }
         public string FinancialInstrument_EstimatedUnitsNumber { get; set; }
 
-        public string RelatedParty_Distributor_RelatedPartyId { get; set; }
+        public string RelatedPartyDistributor_RelatedPartyId { get; set; }
 
         public string OrderCancellation_CreationDateTime { get; set; }
         public string OrderCancellation_TradeCancelledDateTime { get; set; }
