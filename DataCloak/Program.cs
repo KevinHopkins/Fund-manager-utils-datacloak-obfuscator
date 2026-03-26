@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 using Bogus;
 using CsvHelper;
 using Dapper;
+using DataCloak.Abstractions;
 using DataCloak.DataRepository;
-using Npgsql;
 using DataCloak.Models;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace DataCloak
 {
@@ -251,10 +253,19 @@ namespace DataCloak
                 */
                     
                 Console.WriteLine("Inserting data ....");
+                
+                var services = new ServiceCollection();
+                services.AddObfuscation();
+
+                var provider = services.BuildServiceProvider();
+
+                var pipeline = provider.GetRequiredService<IDataObfuscationPipeline>();
+
+                var obfuscatedTrades = pipeline.ProcessTrades(trades).ToList();
 
                 var cloakedDataInserter = new CloakedDataInserter(localConn);
                 
-                await cloakedDataInserter.InsertAllAsync(funds, products, valuations, prices, trades);
+                await cloakedDataInserter.InsertAllAsync(funds, products, valuations, prices, obfuscatedTrades);
                 
                 Console.WriteLine("Sanitized data insert complete!");
                 
