@@ -7,12 +7,6 @@ namespace DataCloak;
 
 public class RawDataProvider : IRawDataProvider
 {
-    private const string LocalConnectionString = 
-        "server=localhost;Port=5432;User ID=kevinhopkins;Database=presight;Pooling=true;Connection Lifetime=0";
-        
-        
-    private const string DevConnectionString =
-        "server=presight.dev.kea.ifdsfs.com;Port=5432;User ID=presight;Password=dahF1vx!;Database=presight;Pooling=true;Connection Lifetime=0";
 
     private const string ProdConnectionString =
         "server=presight.prod.kea.ifdsfs.com;Port=5432;User ID=presight;Password=H_4v7Qxega-Iiq3Rqbra;Database=presight;Pooling=true;Connection Lifetime=0";
