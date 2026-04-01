@@ -34,26 +34,28 @@ namespace DataCloak
 
                 Console.WriteLine();
                 
-                Console.WriteLine("Processing ...");
-                    
-                Console.WriteLine("Inserting data ....");
-                
                 var services = new ServiceCollection();
                 services.AddObfuscation();
 
                 var provider = services.BuildServiceProvider();
                 
+                Console.WriteLine("Fetching Raw Data from Presight Prod...");
+                
                 var dataProvider = provider.GetRequiredService<IRawDataProvider>();
                 var rawData = await dataProvider.GetRawDataAsync();
+                
+                Console.WriteLine("Obfuscating Raw Data ...");
                 
                 var orchestrator = provider.GetRequiredService<IDataTransformOrchestrator>();
                 var result = orchestrator.TransformAll(rawData);
 
+                Console.WriteLine("Inserting obfuscated data ...");
+                
                 var cloakedDataInserter = new CloakedDataInserter(conn);
                 
                 await cloakedDataInserter.InsertAllAsync(result.FundInstruments, result.Products, result.ValuationPoints, result.Prices, result.Trades);
                 
-                Console.WriteLine("Sanitized data insert complete!");
+                Console.WriteLine("Obfuscated data insert complete!");
                 
             }
             catch (Exception e)
