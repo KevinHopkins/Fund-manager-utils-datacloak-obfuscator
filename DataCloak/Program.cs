@@ -9,6 +9,7 @@ using Dapper;
 using DataCloak.Abstractions;
 using DataCloak.DataRepository;
 using DataCloak.Models;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
@@ -16,8 +17,8 @@ namespace DataCloak
 {
     class Program
     {
-        private const string bpo = "statestreet-global";
-        private const string org = "pem";
+
+        
         
         private const string LocalConnectionString = 
             "server=localhost;Port=5432;User ID=kevinhopkins;Database=presight;Pooling=true;Connection Lifetime=0";
@@ -28,13 +29,19 @@ namespace DataCloak
         
         static async Task Main(string[] args)
         {
+            var configuration = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .Build();
+            
+            
+            
             Console.WriteLine("Welcome to DataCloak");
 
             try
             {
 
-                await using var conn = new NpgsqlConnection(LocalConnectionString);
-                await conn.OpenAsync();
+
 
                 Console.WriteLine();
                 
@@ -48,18 +55,56 @@ namespace DataCloak
                 var dataProvider = provider.GetRequiredService<IRawDataProvider>();
                 var rawData = await dataProvider.GetRawDataAsync();
                 
+                
                 Console.WriteLine("Obfuscating Raw Data ...");
                 
                 var orchestrator = provider.GetRequiredService<IDataTransformOrchestrator>();
                 var result = orchestrator.TransformAll(rawData);
 
-                Console.WriteLine("Inserting obfuscated data ...");
+                Console.Write("UniqueId - FundInstrumenetUid - Currency - Trade BookDateTime - VpDateTime");
+                Console.WriteLine();
                 
-                var cloakedDataInserter = new CloakedDataInserter(conn);
+                foreach (var trade in result.Trades)
+                {
+                    Console.WriteLine($"{trade.UniqueId} - {trade.Header_FundInstrumentUid} - {trade.FinancialInstrument_CurrencyCode} - {trade.Execution_BookDateTime}");
+
+                    var vps = result.ValuationPoints
+                        .Where(v => v.FundInstrumentUid == trade.Header_FundInstrumentUid).ToList();
+
+                    foreach (var vp in vps)
+                    {
+                        Console.WriteLine("List of VPs");
+                        Console.WriteLine($" - {vp.VpDateTime}");
+                        Console.WriteLine("---------------");
+                    }
+                    
+                }
                 
-                await cloakedDataInserter.InsertAllAsync(result.FundInstruments, result.Products, result.ValuationPoints, result.Prices, result.Trades);
+                Console.Write("Do you want to insert the obfuscated data into the database? Y/N: ");
+                var insertResponse = Console.ReadLine();
                 
-                Console.WriteLine("Obfuscated data insert complete!");
+                if (string.Equals(insertResponse, "Y", StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.WriteLine("Inserting obfuscated data ...");
+                    
+                    await using var conn = new NpgsqlConnection(DevConnectionString);
+                    await conn.OpenAsync();
+                
+                    var cloakedDataInserter = new CloakedDataInserter(conn);
+                
+                    await cloakedDataInserter.InsertAllAsync(result.FundInstruments, result.Products, result.ValuationPoints, result.Prices, result.Trades);
+                
+                    Console.WriteLine("Obfuscated data insert complete!");
+                    Console.WriteLine();
+                }
+                else
+                {
+                    Console.WriteLine("Insert skipped. No data was written to the database.");
+                }
+                
+
+                
+
                 
             }
             catch (Exception e)

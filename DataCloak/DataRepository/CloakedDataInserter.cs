@@ -21,30 +21,33 @@ public class CloakedDataInserter : ICloakedDataInserter
     {
         await using var transaction = await _connection.BeginTransactionAsync();
 
+        var ssncUkMetrohill = "ssnc-uk-metrohill";
+        var statestreetGlobalMetrostate = "statestreet-global-metrostate";
+        
         try
         {
             await _connection.InsertManyAsync(
-                "\"fund-instrument-statestreet-global-pem\"",
+                $"\"fund-instrument-{ssncUkMetrohill}\"",
                 funds,
                 transaction);
 
             await _connection.InsertManyAsync(
-                "\"product-fund-statestreet-global-pem\"",
+                $"\"product-fund-{ssncUkMetrohill}\"",
                 products,
                 transaction);
 
             await _connection.InsertManyAsync(
-                "\"valuation-point-statestreet-global-pem\"",
+                $"\"valuation-point-{ssncUkMetrohill}\"",
                 valuations,
                 transaction);
 
             await _connection.InsertManyAsync(
-                "\"price-statestreet-global-pem\"",
+                $"\"price-{ssncUkMetrohill}\"",
                 prices,
                 transaction);
 
             await _connection.InsertManyAsync(
-                "\"trades-uk-statestreet-global-pem\"",
+                $"\"trades-uk-{ssncUkMetrohill}\"",
                 trades,
                 transaction);
 

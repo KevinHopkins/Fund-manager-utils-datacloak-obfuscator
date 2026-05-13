@@ -3,33 +3,81 @@ using DataCloak.Abstractions;
 using DataCloak.Models;
 using Npgsql;
 
-namespace DataCloak;
+namespace DataCloak.Services;
 
 public class RawDataProvider : IRawDataProvider
 {
-
-    private const string ProdConnectionString =
-        "server=presight.prod.kea.ifdsfs.com;Port=5432;User ID=presight;Password=H_4v7Qxega-Iiq3Rqbra;Database=presight;Pooling=true;Connection Lifetime=0";
-
+    
+    private readonly ISourceDbConnectionFactory _connectionFactory;
+    private readonly ISourceTableNames _tables;
+    
+    public RawDataProvider(
+        ISourceDbConnectionFactory connectionFactory,
+        ISourceTableNames tables)
+    {
+        _connectionFactory = connectionFactory;
+        _tables = tables;
+    }
+    
     
     public async Task<RawDataSet> GetRawDataAsync()
     {
         try
         {
-            await using var conn = new NpgsqlConnection(ProdConnectionString);
+            await using var conn = _connectionFactory.CreateConnection();
+            
             await conn.OpenAsync();
+            
 
             // --- Step 1: Sample trades-uk ---
+            
+
+            var currencies = new[] { "USD", "GBP", "SEK", "NZD" };
+
+            var trades = (await conn.QueryAsync<Trades>(
+                @"SELECT sub.*
+      FROM (
+          SELECT
+              t.*,
+              f.""IsoCurrency"",
+              ROW_NUMBER() OVER (
+                  PARTITION BY f.""IsoCurrency""
+                  ORDER BY t.""Execution_TradeDateTime"" DESC
+              ) AS rn
+          FROM public.""trades-uk-statestreet-global-pem"" t
+          INNER JOIN public.""fund-instrument-statestreet-global-pem"" f
+              ON t.""Header_FundInstrumentUid"" = f.""FundInstrumentUid""
+          WHERE f.""IsoCurrency"" = ANY(@Currencies)
+      ) sub
+      WHERE sub.rn <= 2
+      ORDER BY sub.""Execution_TradeDateTime"" DESC",
+                new { Currencies = currencies }
+            )).ToList();
+            
+            /*
+            var trades = (await conn.QueryAsync<Trades>(
+                @"SELECT t.*
+      FROM public.""trades-uk-statestreet-global-pem"" t
+      INNER JOIN public.""fund-instrument-statestreet-global-pem"" f
+          ON t.""Header_FundInstrumentUid"" = f.""FundInstrumentUid""
+      WHERE f.""IsoCurrency"" = 'SEK'
+      ORDER BY t.""Execution_TradeDateTime"" DESC
+      LIMIT @Limit",
+                new { Limit = 10 }
+            )).ToList();
+            
             
             var trades = (await conn.QueryAsync<Trades>(
                 @"SELECT * FROM public.""trades-uk-statestreet-global-pem"" 
                     ORDER BY ""Execution_TradeDateTime"" DESC                  
                     LIMIT @Limit",
                 new { Limit = 1  })).ToList();
-            
+            */
             // --- Step 2: Pull related valuation-point ---
                 
-            var valuationUids = trades.Select(t => t.Header_BookVpUid).ToList();
+            var valuationUids = trades.Select(t => t.Header_BookVpUid)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .ToList();
                 
             var sql = @"SELECT * 
                             FROM public.""valuation-point-statestreet-global-pem""
