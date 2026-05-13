@@ -1,7 +1,7 @@
 using DataCloak.Abstractions;
 using DataCloak.Models;
 
-namespace DataCloak;
+namespace DataCloak.Strategies;
 
 public class ValuationPointTransformStrategy : ITransformStrategy<ValuationPoint>
 {

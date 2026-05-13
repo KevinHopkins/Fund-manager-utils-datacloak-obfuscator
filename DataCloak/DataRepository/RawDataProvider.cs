@@ -1,22 +1,27 @@
 using Dapper;
 using DataCloak.Abstractions;
+using DataCloak.Configuration;
 using DataCloak.Models;
+using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace DataCloak.Services;
+namespace DataCloak.DataRepository;
 
 public class RawDataProvider : IRawDataProvider
 {
     
     private readonly ISourceDbConnectionFactory _connectionFactory;
     private readonly ISourceTableNames _tables;
+    private readonly RawDataOptions _options;
     
     public RawDataProvider(
         ISourceDbConnectionFactory connectionFactory,
-        ISourceTableNames tables)
+        ISourceTableNames tables,
+        IOptions<RawDataOptions> options)
     {
         _connectionFactory = connectionFactory;
         _tables = tables;
+        _options = options.Value;
     }
     
     
@@ -31,9 +36,35 @@ public class RawDataProvider : IRawDataProvider
 
             // --- Step 1: Sample trades-uk ---
             
+            
+            var currencies = _options.Currencies;
+            var tradesPerCurrency = _options.TradesPerCurrency;
+            
+            var trades = (await conn.QueryAsync<Trades>(
+                $"""
+                 SELECT sub.*
+                 FROM (
+                     SELECT
+                         t.*,
+                         f."IsoCurrency",
+                         ROW_NUMBER() OVER (
+                             PARTITION BY f."IsoCurrency"
+                             ORDER BY t."Execution_TradeDateTime" DESC
+                         ) AS rn
+                     FROM {_tables.Trades} t
+                     INNER JOIN {_tables.FundInstrument} f
+                         ON t."Header_FundInstrumentUid" = f."FundInstrumentUid"
+                     WHERE f."IsoCurrency" = ANY(@Currencies)
+                 ) sub
+                 WHERE sub.rn <= @TradesPerCurrency
+                 ORDER BY sub."Execution_TradeDateTime" DESC
+                 """,
+                new { Currencies = currencies }
+            )).ToList();
 
-            var currencies = new[] { "USD", "GBP", "SEK", "NZD" };
+            
 
+            /*
             var trades = (await conn.QueryAsync<Trades>(
                 @"SELECT sub.*
       FROM (
@@ -54,7 +85,7 @@ public class RawDataProvider : IRawDataProvider
                 new { Currencies = currencies }
             )).ToList();
             
-            /*
+            
             var trades = (await conn.QueryAsync<Trades>(
                 @"SELECT t.*
       FROM public.""trades-uk-statestreet-global-pem"" t
@@ -73,8 +104,40 @@ public class RawDataProvider : IRawDataProvider
                     LIMIT @Limit",
                 new { Limit = 1  })).ToList();
             */
+            
             // --- Step 2: Pull related valuation-point ---
-                
+            
+            var valuationUids = trades
+                .Select(t => t.Header_BookVpUid)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .ToList();
+
+            var valuationPoints = new List<ValuationPoint>();
+
+            if (valuationUids.Any())
+            {
+                var conditions = new List<string>();
+                var parameters = new DynamicParameters();
+
+                for (var i = 0; i < valuationUids.Count; i++)
+                {
+                    var paramName = $"uid{i}";
+                    conditions.Add($@"""ValuationUid"" LIKE @{paramName}");
+                    parameters.Add(paramName, $"%{valuationUids[i]}%");
+                }
+
+                var sql =
+                    $"""
+                     SELECT *
+                     FROM {_tables.ValuationPoint}
+                     WHERE {string.Join(" OR ", conditions)}
+                     ORDER BY "VpDateTime" DESC
+                     """;
+
+                valuationPoints = conn.Query<ValuationPoint>(sql, parameters).ToList();
+            }
+            
+            /*
             var valuationUids = trades.Select(t => t.Header_BookVpUid)
                 .Where(x => !string.IsNullOrWhiteSpace(x))
                 .ToList();
@@ -82,6 +145,7 @@ public class RawDataProvider : IRawDataProvider
             var sql = @"SELECT * 
                             FROM public.""valuation-point-statestreet-global-pem""
                             WHERE ";
+            
 
             var conditions = new List<string>();
             var parameters = new DynamicParameters();
@@ -98,15 +162,51 @@ public class RawDataProvider : IRawDataProvider
 
             var valuationPoints = conn.Query<ValuationPoint>(sql, parameters).ToList();
 
+            */
+            
             // --- Step 3: Pull related prices ---
-                
+            
+            var priceUids = valuationPoints
+                .Select(v => v.ValuationUid)
+                .Distinct()
+                .ToList();
+
+            var prices = conn.Query<Price>(
+                $"""
+                 SELECT *
+                 FROM {_tables.Price}
+                 WHERE "ValuationUid" = ANY(@uids)
+                 """,
+                new { uids = priceUids }
+            ).ToList();
+            
+            
+            /*
             var priceUids = valuationPoints.Select(v => v.ValuationUid).Distinct().ToList();
             var prices = conn.Query<Price>(
                 @"SELECT * FROM ""price-statestreet-global-pem"" WHERE ""ValuationUid"" = ANY(@uids)",
                 new { uids = priceUids }).ToList();
+            */
             
             // --- Step 4: Pull related fund-instruments ---
-                
+              
+            var fundUids = valuationPoints
+                .Select(v => v.FundInstrumentUid)
+                .Concat(trades.Select(t => t.Header_FundInstrumentUid))
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct()
+                .ToList();
+
+            var fundInstruments = conn.Query<FundInstrument>(
+                $"""
+                 SELECT *
+                 FROM {_tables.FundInstrument}
+                 WHERE "FundInstrumentUid" = ANY(@uids)
+                 """,
+                new { uids = fundUids }
+            ).ToList();
+            
+            /*
             var fundUids = valuationPoints.Select(v => v.FundInstrumentUid)
                 .Concat(trades.Select(t => t.Header_FundInstrumentUid))
                 .Distinct().ToList();
@@ -114,15 +214,36 @@ public class RawDataProvider : IRawDataProvider
             var fundInstruments = conn.Query<FundInstrument>(
                 @"SELECT * FROM ""fund-instrument-statestreet-global-pem"" WHERE ""FundInstrumentUid"" = ANY(@uids)",
                 new { uids = fundUids }).ToList();
+            */
             
             // --- Step 5: Pull related products ---
-                
+            
+            var productUids = trades
+                .Select(t => t.Header_ProductUid)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct()
+                .ToList();
+
+            var products = conn.Query<Product>(
+                $"""
+                 SELECT *
+                 FROM {_tables.Product}
+                 WHERE "ProductUid" = ANY(@uids)
+                 """,
+                new { uids = productUids }
+            ).ToList();
+
+            
+            /*
+            
             var productUids = trades.Select(t => t.Header_ProductUid).Distinct().ToList();
                 
             var products = conn.Query<Product>(
                 @"SELECT * FROM ""product-fund-statestreet-global-pem"" WHERE ""ProductUid"" = ANY(@uids)",
                 new { uids = productUids }).ToList();
 
+            */
+            
             return new RawDataSet()
             {
                 FundInstruments = fundInstruments,

@@ -1,8 +1,7 @@
-using System.Data;
 using Dapper;
 using Npgsql;
 
-namespace DataCloak;
+namespace DataCloak.Extensions;
 
 public static class DapperExtensions
 {

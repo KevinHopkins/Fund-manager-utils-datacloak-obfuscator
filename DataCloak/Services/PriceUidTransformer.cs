@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using DataCloak.Abstractions;
 
-namespace DataCloak;
+namespace DataCloak.Services;
 
 public class PriceUidTransformer : IPriceUidTransformer
 {

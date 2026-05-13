@@ -1,7 +1,7 @@
 using DataCloak.Abstractions;
 using Npgsql;
 
-namespace DataCloak.Services;
+namespace DataCloak.Configuration;
 
 public class SourceDbConnectionFactory : ISourceDbConnectionFactory
 {

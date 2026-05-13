@@ -1,6 +1,6 @@
 using DataCloak.Abstractions;
 
-namespace DataCloak;
+namespace DataCloak.Configuration;
 
 public class TableNames : ITableNames
 {

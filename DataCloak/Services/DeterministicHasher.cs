@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using DataCloak.Abstractions;
 
-namespace DataCloak;
+namespace DataCloak.Services;
 
 public class DeterministicHasher : IDeterministicHasher
 {

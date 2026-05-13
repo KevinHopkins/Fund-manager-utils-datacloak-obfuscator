@@ -1,9 +1,9 @@
 using DataCloak.Abstractions;
 using Npgsql;
 
-namespace DataCloak.Services;
+namespace DataCloak.Configuration;
 
-public class TargetDbConnectionFactory : ISourceDbConnectionFactory
+public class TargetDbConnectionFactory : ITargetDbConnectionFactory
 {
     private readonly string _connectionString;
 

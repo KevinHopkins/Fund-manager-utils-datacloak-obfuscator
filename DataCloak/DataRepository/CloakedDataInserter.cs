@@ -1,16 +1,21 @@
 using DataCloak.Abstractions;
 using DataCloak.Models;
+using DataCloak.Extensions;
 using Npgsql;
 
 namespace DataCloak.DataRepository;
 
 public class CloakedDataInserter : ICloakedDataInserter
 {
-    private readonly NpgsqlConnection _connection;
+    private readonly ITargetDbConnectionFactory _connectionFactory;
+    private readonly ITargetTableNames _tables;
 
-    public CloakedDataInserter(NpgsqlConnection connection)
+    public CloakedDataInserter(
+        ITargetDbConnectionFactory connectionFactory,
+        ITargetTableNames tables)
     {
-        _connection = connection;
+        _connectionFactory = connectionFactory;
+        _tables = tables;
     }
     
     public async Task InsertAllAsync(IEnumerable<FundInstrument> funds, 
@@ -19,13 +24,40 @@ public class CloakedDataInserter : ICloakedDataInserter
                                 IEnumerable<Price> prices,
                                 IEnumerable<Trades> trades)
     {
-        await using var transaction = await _connection.BeginTransactionAsync();
+        await using var connection = _connectionFactory.CreateConnection();
 
-        var ssncUkMetrohill = "ssnc-uk-metrohill";
-        var statestreetGlobalMetrostate = "statestreet-global-metrostate";
+        await connection.OpenAsync();
+        
+        await using var transaction = await connection.BeginTransactionAsync();
         
         try
         {
+            await connection.InsertManyAsync(
+                _tables.FundInstrument,
+                funds,
+                transaction);
+
+            await connection.InsertManyAsync(
+                _tables.Product,
+                products,
+                transaction);
+
+            await connection.InsertManyAsync(
+                _tables.ValuationPoint,
+                valuations,
+                transaction);
+
+            await connection.InsertManyAsync(
+                _tables.Price,
+                prices,
+                transaction);
+
+            await connection.InsertManyAsync(
+                _tables.Trades,
+                trades,
+                transaction);
+            
+            /*
             await _connection.InsertManyAsync(
                 $"\"fund-instrument-{ssncUkMetrohill}\"",
                 funds,
@@ -51,6 +83,8 @@ public class CloakedDataInserter : ICloakedDataInserter
                 trades,
                 transaction);
 
+            */
+                
             await transaction.CommitAsync();
         }
         catch (Exception e)

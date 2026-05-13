@@ -1,31 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Threading.Tasks;
-using Bogus;
-using CsvHelper;
-using Dapper;
+﻿
 using DataCloak.Abstractions;
-using DataCloak.DataRepository;
-using DataCloak.Models;
+using DataCloak.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 
 namespace DataCloak
 {
     class Program
     {
-
-        
-        
+/*
         private const string LocalConnectionString = 
             "server=localhost;Port=5432;User ID=kevinhopkins;Database=presight;Pooling=true;Connection Lifetime=0";
 
         private const string DevConnectionString =
             "server=presight.dev.kea.ifdsfs.com;Port=5432;User ID=presight;Password=dahF1vx!;Database=presight;Pooling=true;Connection Lifetime=0";
-
+*/
         
         static async Task Main(string[] args)
         {
@@ -41,12 +30,11 @@ namespace DataCloak
             try
             {
 
-
-
                 Console.WriteLine();
                 
                 var services = new ServiceCollection();
-                services.AddObfuscation();
+                
+                services.AddObfuscation(configuration);
 
                 var provider = services.BuildServiceProvider();
                 
@@ -87,10 +75,8 @@ namespace DataCloak
                 {
                     Console.WriteLine("Inserting obfuscated data ...");
                     
-                    await using var conn = new NpgsqlConnection(DevConnectionString);
-                    await conn.OpenAsync();
-                
-                    var cloakedDataInserter = new CloakedDataInserter(conn);
+                    var cloakedDataInserter =
+                        provider.GetRequiredService<ICloakedDataInserter>();
                 
                     await cloakedDataInserter.InsertAllAsync(result.FundInstruments, result.Products, result.ValuationPoints, result.Prices, result.Trades);
                 
@@ -101,11 +87,7 @@ namespace DataCloak
                 {
                     Console.WriteLine("Insert skipped. No data was written to the database.");
                 }
-                
-
-                
-
-                
+     
             }
             catch (Exception e)
             {
