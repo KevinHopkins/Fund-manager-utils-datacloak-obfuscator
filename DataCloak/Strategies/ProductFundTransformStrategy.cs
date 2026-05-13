@@ -14,6 +14,8 @@ public class ProductFundTransformStrategy : ITransformStrategy<ProductFund>
 
     public ProductFund Transform(ProductFund source)
     {
+        ArgumentNullException.ThrowIfNull(source);
+        
         var clone = Clone(source);
 
         clone.ProductUid = _uidMapper.Map(source.ProductUid);
@@ -24,8 +26,6 @@ public class ProductFundTransformStrategy : ITransformStrategy<ProductFund>
 
     private ProductFund Clone(ProductFund source)
     {
-        if (source == null) return null;
-
         return new ProductFund
         {
             ProductUid = source.ProductUid,

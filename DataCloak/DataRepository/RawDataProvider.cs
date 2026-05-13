@@ -29,6 +29,18 @@ public class RawDataProvider : IRawDataProvider
     {
         try
         {
+            if (_options.Currencies.Length == 0)
+            {
+                throw new InvalidOperationException(
+                    "At least one currency must be configured in DataCloak:RawData:Currencies.");
+            }
+
+            if (_options.TradesPerCurrency <= 0)
+            {
+                throw new InvalidOperationException(
+                    "DataCloak:RawData:TradesPerCurrency must be greater than zero.");
+            }
+            
             await using var conn = _connectionFactory.CreateConnection();
             
             await conn.OpenAsync();
@@ -39,6 +51,8 @@ public class RawDataProvider : IRawDataProvider
             
             var currencies = _options.Currencies;
             var tradesPerCurrency = _options.TradesPerCurrency;
+            
+
             
             var trades = (await conn.QueryAsync<Trades>(
                 $"""

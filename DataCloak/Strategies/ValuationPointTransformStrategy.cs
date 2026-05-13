@@ -16,6 +16,8 @@ public class ValuationPointTransformStrategy : ITransformStrategy<ValuationPoint
 
     public ValuationPoint Transform(ValuationPoint source)
     {
+        ArgumentNullException.ThrowIfNull(source);
+        
         var clone = Clone(source);
         
         var newFundInstrumentUid = _uidMapper.Map(source.FundInstrumentUid);
@@ -28,9 +30,6 @@ public class ValuationPointTransformStrategy : ITransformStrategy<ValuationPoint
     
     private ValuationPoint Clone(ValuationPoint source)
     {
-        if (source == null)
-            return null;
-
         return new ValuationPoint
         {
             ValuationUid = source.ValuationUid,

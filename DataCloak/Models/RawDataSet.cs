@@ -1,5 +1,6 @@
 namespace DataCloak.Models;
 
+#nullable disable
 public class RawDataSet
 {
     public IReadOnlyCollection<FundInstrument> FundInstruments { get; init; }

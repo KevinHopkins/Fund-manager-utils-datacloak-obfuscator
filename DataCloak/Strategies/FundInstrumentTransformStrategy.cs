@@ -16,6 +16,8 @@ public class FundInstrumentTransformStrategy : ITransformStrategy<FundInstrument
     
     public FundInstrument Transform(FundInstrument source)
     {
+        ArgumentNullException.ThrowIfNull(source);
+        
         var clone = Clone(source);
 
         clone.FundInstrumentUid = _uidMapper.Map(source.FundInstrumentUid);
@@ -30,8 +32,6 @@ public class FundInstrumentTransformStrategy : ITransformStrategy<FundInstrument
     
     private FundInstrument Clone(FundInstrument source)
     {
-        if (source == null)
-            return null;
 
         return new FundInstrument
         {

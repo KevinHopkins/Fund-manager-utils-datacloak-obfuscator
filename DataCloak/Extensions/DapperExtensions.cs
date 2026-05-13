@@ -5,7 +5,7 @@ namespace DataCloak.Extensions;
 
 public static class DapperExtensions
 {
-    public static async Task InsertManyAsync<T>(this NpgsqlConnection conn, string tableName, IEnumerable<T> data, NpgsqlTransaction transaction = null)
+    public static async Task InsertManyAsync<T>(this NpgsqlConnection conn, string tableName, IEnumerable<T> data, NpgsqlTransaction transaction)
     {
         var props = typeof(T).GetProperties();
 
