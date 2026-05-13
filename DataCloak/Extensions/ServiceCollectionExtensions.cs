@@ -12,7 +12,7 @@ namespace DataCloak.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddObfuscation(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddDataCloakServices(this IServiceCollection services, IConfiguration configuration)
     {
         
         services.AddSingleton<IConfiguration>(configuration);

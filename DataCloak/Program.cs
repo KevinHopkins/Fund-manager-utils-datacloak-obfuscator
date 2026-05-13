@@ -8,13 +8,6 @@ namespace DataCloak
 {
     class Program
     {
-/*
-        private const string LocalConnectionString = 
-            "server=localhost;Port=5432;User ID=kevinhopkins;Database=presight;Pooling=true;Connection Lifetime=0";
-
-        private const string DevConnectionString =
-            "server=presight.dev.kea.ifdsfs.com;Port=5432;User ID=presight;Password=dahF1vx!;Database=presight;Pooling=true;Connection Lifetime=0";
-*/
         
         static async Task Main(string[] args)
         {
@@ -34,7 +27,7 @@ namespace DataCloak
                 
                 var services = new ServiceCollection();
                 
-                services.AddObfuscation(configuration);
+                services.AddDataCloakServices(configuration);
 
                 var provider = services.BuildServiceProvider();
                 

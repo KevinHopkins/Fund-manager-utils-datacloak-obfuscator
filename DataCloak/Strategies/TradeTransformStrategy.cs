@@ -16,6 +16,8 @@ public class TradeTransformStrategy : ITransformStrategy<Trades>
 
     public Trades Transform(Trades source)
     {
+        ArgumentNullException.ThrowIfNull(source);
+        
         var clone = Clone(source);
 
         // Map unique IDs
@@ -60,7 +62,6 @@ public class TradeTransformStrategy : ITransformStrategy<Trades>
 
     private Trades Clone(Trades source)
     {
-        if (source == null) return null;
 
         return new Trades
         {

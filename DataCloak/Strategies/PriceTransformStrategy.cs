@@ -18,6 +18,8 @@ public class PriceTransformStrategy : ITransformStrategy<Price>
     
     public Price Transform(Price source)
     {
+        ArgumentNullException.ThrowIfNull(source);
+        
         var clone = Clone(source);
 
         var newPriceUid = _uidMapper.Map(source.PriceUid);
@@ -37,7 +39,6 @@ public class PriceTransformStrategy : ITransformStrategy<Price>
     
     private Price Clone(Price source)
     {
-        if (source == null) return null;
 
         return new Price
         {
